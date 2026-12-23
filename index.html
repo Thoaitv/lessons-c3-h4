@@ -369,7 +369,7 @@ function stop(keep){if(synth)synth.cancel();S.play=false;if(!keep)S.pi=-1;paintP
 function paintPlay(){document.querySelectorAll('[data-pl]').forEach(b=>{const i=+b.dataset.pl;const on=S.play&&S.pi===i;b.innerHTML=ic(on?'pause':'play');b.classList.toggle('on',on)});
 document.querySelectorAll('.line').forEach((e,i)=>e.classList.toggle('cur',S.play&&S.pi===i));const a=$('#pall');if(a){a.innerHTML=ic(S.play&&S.all?'pause':'play')+(S.play&&S.all?'Tạm dừng':'Nghe cả bài');}}
 /* ================= RENDER ================= */
-function go(p){Object.assign(S,p);stop();render()}
+function go(p){const ch=('tid' in p&&p.tid!==S.tid)||('lid' in p&&p.lid!==S.lid);Object.assign(S,p);stop();render();if(ch){scrollTo(0,0);document.querySelectorAll('main,#app,.main').forEach(e=>{e.scrollTop=0})}}
 function render(){const l=L();const app=$('#app');
 const side=`<aside><h1>${ic('cap',24)} Học tiếng Trung</h1>
 ${DB.lessons.slice().sort((a,b)=>a.no-b.no).map(x=>`<button class="li ${x.id===S.lid?'on':''}" data-a="lesson" data-id="${x.id}"><span class="no">${x.no}</span><span><div class="hz" style="font-size:17px">${esc(x.zh)}</div><div style="font-size:12px;opacity:.8">${esc(x.vi)}</div></span></button>`).join('')}
