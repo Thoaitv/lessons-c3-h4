@@ -114,6 +114,7 @@ nav.bt button.on{color:var(--t7);background:var(--t1)}
 .bk-wd{display:flex;flex-wrap:wrap;gap:2px 10px}.bk-vi{flex-basis:100%;padding-left:2em}.bk-l{grid-template-columns:3.9em 1fr;font-size:19px}.bk-p{font-size:19px}
 dialog,dialog.sm,dialog.wide{width:100vw}dialog{margin:auto 0 0 0;border-radius:26px 26px 0 0;max-height:90vh}.mb{max-height:90vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 }
+dialog.dz .mb{outline:2px dashed var(--t7);outline-offset:-8px;background:#E6F4F1}
 </style></head><body>
 <div id="app"></div><div id="dlg"></div>
 <script>
@@ -333,7 +334,7 @@ let DB;try{DB=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){DB=null}if(
 let saveFail=false;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));saveFail=false}catch(e){saveFail=true;toast('Không lưu được: bộ nhớ trình duyệt đầy/bị chặn. Hãy xuất file!')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* ================= HELPERS ================= */
-const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);['dragover','drop'].forEach(ev=>addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}));const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={plus:'M12 5v14M5 12h14',play:'M7 4l13 8-13 8z',pause:'M7 4h4v16H7zM13 4h4v16h-4z',vol:'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6',book:'M6 3h12v18l-6-4-6 4z',x:'M6 6l12 12M18 6L6 18',edit:'M4 20h4L19 9l-4-4L4 16z',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',dl:'M12 4v12M7 11l5 5 5-5M5 20h14',up:'M12 16V4M7 9l5-5 5 5M5 20h14',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7',ai:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',home:'M4 11l8-7 8 7v9H4z',txt:'M4 5h16v11H9l-5 4z',list:'M4 6h16M4 12h16M4 18h10',cap:'M3 9l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5',card:'M4 6h16v12H4zM8 10h8',db:'M5 6c0-2 14-2 14 0v12c0 2-14 2-14 0zM5 12c0 2 14 2 14 0',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',back:'M15 5l-7 7 7 7',cd:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',star:'M12 4l2.5 5.5 6 .7-4.4 4.1 1.2 5.9L12 17.3 6.7 20.2l1.2-5.9L3.5 10.2l6-.7z',clip:'M9 4h6v3H9zM7 5H5v16h14V5h-2'};
 const ic=(n,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${I[n]}"/></svg>`;
 function toast(m,k){k=k||(/^(Đã|Xong)/.test(m)?'ok':/^(Không|Lỗi|File|Chưa|Nhập chữ|Cần|Trình duyệt)/.test(m)?'er':'');document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast '+k;t.textContent=(k==='ok'?'✓ ':k==='er'?'✕ ':'')+m;t.setAttribute('role','status');t.setAttribute('popover','manual');document.body.appendChild(t);try{t.showPopover()}catch(e){}setTimeout(()=>t.remove(),k==='er'?4000:2600)}
@@ -438,7 +439,7 @@ d.addEventListener('close',()=>fin(null))})}
 const ask=(msg,o={})=>choose(msg,{title:o.title,icon:o.icon,buttons:[{k:'no',label:o.cancel||'Hủy'},{k:'yes',label:o.ok||'Xóa',cls:o.danger===false?'p':'dg'}]}).then(v=>v==='yes');
 function modal(title,inner,onSave,opts={}){const d=document.createElement('dialog');if(opts.wide)d.className='wide';else if(opts.small)d.className='sm';
 d.innerHTML=`<form method="dialog" class="mb"><div class="row"><h3 class="sp">${title}</h3><button type="button" class="ib" data-x aria-label="Đóng">${ic('x')}</button></div>${inner}${onSave?`<div class="row"><span class="sp"></span><button type="button" class="btn" data-x>Hủy</button><button type="button" class="btn p" data-ok>Lưu</button></div>`:''}</form>`;
-$('#dlg').appendChild(d);d.querySelectorAll('button:not([type])').forEach(b=>b.type='button');d.querySelector('form').addEventListener('submit',e=>e.preventDefault());d.showModal();const close=()=>{d.close();d.remove()};
+$('#dlg').appendChild(d);d.querySelectorAll('button:not([type])').forEach(b=>b.type='button');d.querySelector('form').addEventListener('submit',e=>e.preventDefault());d.showModal();const close=()=>{d.close();d.remove()};if(opts.drop){let n=0;const dz=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');d.addEventListener('dragenter',e=>{if(dz(e)){n++;d.classList.add('dz')}});d.addEventListener('dragleave',()=>{if(--n<=0){n=0;d.classList.remove('dz')}});d.addEventListener('dragover',e=>{if(dz(e))e.preventDefault()});d.addEventListener('drop',e=>{if(!dz(e))return;e.preventDefault();n=0;d.classList.remove('dz');const f=e.dataTransfer.files[0];if(f)opts.on('drop',d,close,f)})}
 d.addEventListener('click',e=>{if(e.target===d){close();return}const x=e.target.closest('[data-x]');if(x){close();return}if(e.target.closest('[data-ok]')){const v={};d.querySelectorAll('[name]').forEach(el=>v[el.name]=el.type==='checkbox'?el.checked:el.value);if(onSave(v,d)!==false)close();return}
 const b=e.target.closest('[data-m]');if(b&&opts.on)opts.on(b.dataset.m,d,close)});d.addEventListener('cancel',()=>setTimeout(()=>d.remove()));return d}
 const fld=(label,name,val='',type='text',extra='')=>`<label class="f">${label}<input type="${type}" name="${name}" value="${esc(val)}" ${extra}></label>`;
@@ -516,7 +517,7 @@ const setKind=(d,k)=>{g(d,'kind').value=k;d.querySelectorAll('[data-m^="k:"]').f
 const d=modal(id?'Sửa bài khóa':'Thêm bài khóa',`<input type="hidden" name="kind" value="${t.kind}">
 <div class="row"><span class="mu">Loại:</span><button type="button" class="chip ${t.kind==='talk'?'on':''}" data-m="k:talk">${ic('txt',16)}Hội thoại</button><button type="button" class="chip ${t.kind==='para'?'on':''}" data-m="k:para">${ic('list',16)}Đoạn văn</button></div>
 <div class="row" style="flex-wrap:nowrap">${fld('Tiêu đề (Hán)','zh',t.zh,'text','class="hzin"')}<div style="width:120px;flex:none">${fld('Mã audio','audio',t.audio,'text','placeholder="02-3"')}</div></div>${fld('Link nghe (tùy chọn)','link',t.link||'','text','placeholder="https://…"')}${fld('Nghĩa tiêu đề','vi',t.vi)}
-<div class="row"><span class="mu">Cách thêm:</span><button type="button" class="chip" data-m="file">${ic('up',16)}Import file</button><button type="button" class="chip" data-m="tpl">${ic('dl',16)}Tải file mẫu (dùng chung)</button><button type="button" class="chip" data-m="ocr">${ic('cam',16)}Chụp ảnh sách</button><button type="button" class="chip" data-m="py">${ic('ai',16)}Tự điền pinyin</button><button type="button" class="chip" data-m="refs">${ic('ai',16)}Gợi ý cụm từ tra cứu</button></div>
+<div class="mu" style="font-size:13px">Mẹo: kéo thả file .csv / .xlsx (hoặc ảnh sách) từ thư mục vào cửa sổ này để nạp.</div><div class="row"><span class="mu">Cách thêm:</span><button type="button" class="chip" data-m="file">${ic('up',16)}Import file</button><button type="button" class="chip" data-m="tpl">${ic('dl',16)}Tải file mẫu (dùng chung)</button><button type="button" class="chip" data-m="ocr">${ic('cam',16)}Chụp ảnh sách</button><button type="button" class="chip" data-m="py">${ic('ai',16)}Tự điền pinyin</button><button type="button" class="chip" data-m="refs">${ic('ai',16)}Gợi ý cụm từ tra cứu</button></div>
 <p class="mu" id="khint" style="margin:0"></p>
 <label class="f"><span>Nội dung bài khóa</span><textarea name="raw" placeholder="孙月：你好吗？&#10;王静|我很好。|Wǒ hěn hǎo.|Mình khỏe.">${esc(linesToTxt(t))}</textarea></label>
 <label class="f"><span>Từ mới của bài khóa (mỗi dòng: <i>số|Hán|pinyin|Hán Việt|loại từ|nghĩa|bộ thủ</i>, thêm * sau chữ Hán nếu có *)</span><textarea name="wraw" style="min-height:110px">${esc(wordsToTxt(ow.filter(w=>!w.name).sort((a,b)=>a.n-b.n)))}</textarea></label>
@@ -527,11 +528,13 @@ const d=modal(id?'Sửa bài khóa':'Thêm bài khóa',`<input type="hidden" nam
 (v)=>{const lines=parseLines(v.raw,v.kind).map(x=>v.kind==='para'?{...x,who:''}:x);if(!v.zh.trim()&&!lines.length){toast('Chưa có nội dung');return false}
 Object.assign(t,{kind:v.kind,zh:v.zh.trim()||(lines[0]?.zh||'').slice(0,14),vi:v.vi,audio:v.audio,link:normLink(v.link),lines});if(!id)l.texts.push(t);
 syncWords(l,t,parseWordLines(v.wraw,false),parseWordLines(v.nraw,true));t.refs=parseRefLines(v.rraw);saveChars(parseCharLines(v.craw));save();toast(id?'Đã cập nhật bài khóa':'Đã thêm bài khóa');render()},
-{wide:true,on:async(m,d)=>{const ta=g(d,'raw');
+{wide:true,drop:true,on:async(m,d,_c,df)=>{const ta=g(d,'raw');
+if(df&&/^image\//.test(df.type))return ocr(df).then(tx=>{if(tx){ta.value+=(ta.value?'\n':'')+tx.trim();refresh(d)}});
+if(df&&!/\.(csv|tsv|txt|xlsx?)$/i.test(df.name)){toast('Chỉ nhận file .csv, .xlsx, .txt hoặc ảnh');return}
 if(m.startsWith('k:'))return setKind(d,m.slice(2));
 if(m==='tpl'){download('mau-bai-khoa.csv','\uFEFF'+tplFor(),'text/csv');return}
 if(m==='ocr')return pickFile('image/*',async f=>{const tx=await ocr(f);if(tx){ta.value+=(ta.value?'\n':'')+tx.trim();refresh(d)}});
-if(m==='file')return pickFile('.csv,.tsv,.xlsx,.xls,.txt',async f=>{if(/\.txt$/i.test(f.name)){ta.value+=(ta.value?'\n':'')+await f.text();refresh(d);return}
+if(m==='file'||m==='drop')return (df?(cb=>cb(df)):(cb=>pickFile('.csv,.tsv,.xlsx,.xls,.txt',cb)))(async f=>{if(/\.txt$/i.test(f.name)){ta.value+=(ta.value?'\n':'')+await f.text();refresh(d);return}
 const rows=await readTable(f);const o=rows.length&&parseOneText(rows);if(!o||!o.lines.length){toast('File không đúng mẫu. Hãy bấm "Tải file mẫu".');return}
 const kind=o.kind||(o.lines.some(x=>x.who)?'talk':'para');
 g(d,'zh').value=o.zh;g(d,'vi').value=o.vi;g(d,'audio').value=o.audio;g(d,'link').value=o.link||'';ta.value=linesToTxt({lines:o.lines});g(d,'wraw').value=wordsToTxt(o.words);g(d,'nraw').value=namesToTxt(o.names);g(d,'rraw').value=refsToTxt(o.refs);g(d,'craw').value=charsToTxt(o.chars);setKind(d,kind);toast(`Đã nạp ${kind==='talk'?'hội thoại':'đoạn văn'}: ${o.lines.length} câu, ${o.words.length} từ mới, ${o.refs.length} cụm tra cứu`)});
